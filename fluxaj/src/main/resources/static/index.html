@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluxaj - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.0/dist/darkly/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        .modulo { display: none; animation: fadeIn 0.3s; }
+        .modulo.activo { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .nav-tabs .nav-link { cursor: pointer; color: #aaa; }
+        .nav-tabs .nav-link.active { font-weight: bold; color: #fff; }
+    </style>
+</head>
+<body class="bg-dark text-light">
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex align-items-center">
+            <svg width="40" height="40" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="me-3">
+                <rect x="10" y="10" width="80" height="80" rx="20" fill="#2b2b2b" stroke="#3498db" stroke-width="6"/>
+                <path d="M30 50 L45 65 L70 35" stroke="#3498db" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="70" cy="70" r="8" fill="#e74c3c"/>
+            </svg>
+            <h2 class="mb-0 fw-light" style="letter-spacing: 1px;">FLUXAJ</h2>
+        </div>
+        <div class="text-end d-flex align-items-center">
+            <div id="infoUsuario" class="me-3 text-info d-none">
+                <span id="nombreUsuario" class="fw-bold"></span>
+                <span id="rolUsuario" class="badge bg-secondary ms-1"></span>
+            </div>
+            <a href="/login" class="btn btn-outline-info" id="btnAuth">Iniciar Sesión con Google</a>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs mb-4 border-secondary">
+        <li class="nav-item">
+            <a class="nav-link activo active" id="tab-inicio" onclick="verModulo('inicio')">Inicio</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="tab-gestion" onclick="verModulo('gestion')">Mis Suscripciones</a>
+        </li>
+        <li class="nav-item d-none" id="nav-admin">
+            <a class="nav-link text-warning" id="tab-admin" onclick="verModulo('admin')">Panel de Auditoría (Admin)</a>
+        </li>
+    </ul>
+
+    <div id="modulo-inicio" class="modulo activo">
+        
+        <div class="p-5 mb-5 bg-secondary rounded-4 shadow-sm border-bottom border-info border-4">
+            <div class="container-fluid py-4">
+                <span class="badge bg-info text-dark px-3 py-2 mb-3 rounded-pill fw-bold">VERSIÓN BETA 1.0</span>
+                <h1 class="display-5 fw-bold text-white mb-3">Inteligencia Financiera Automatizada</h1>
+                <p class="col-md-10 fs-5 text-light opacity-75 mb-4">
+                    Fluxaj es una plataforma de análisis y desarrollo diseñada para centralizar, auditar y proyectar tus compromisos financieros recurrentes. 
+                    Toma el control de tu flujo de caja con herramientas de nivel corporativo adaptadas a tus finanzas personales.
+                </p>
+                <button class="btn btn-primary btn-lg px-4 shadow-sm" onclick="verModulo('gestion')">
+                    Acceder a mi Panel Operativo
+                </button>
+            </div>
+        </div>
+
+        <div class="container px-0">
+            <h3 class="fw-light border-bottom border-secondary pb-3 mb-4 text-info">Especificaciones del Sistema</h3>
+            
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 bg-secondary border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title text-white">❖ Seguridad OIDC</h5>
+                            <p class="card-text text-light opacity-75 small mt-3">
+                                Autenticación delegada mediante Google Workspace (OAuth2). El sistema no almacena credenciales locales, garantizando la protección de datos bajo estándares internacionales.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 bg-secondary border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title text-white">❖ Control RBAC</h5>
+                            <p class="card-text text-light opacity-75 small mt-3">
+                                Arquitectura basada en roles. Separación estricta entre el entorno de usuario (registro/edición) y el módulo de Administrador (auditoría global y eliminación de registros).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 bg-secondary border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title text-white">❖ Analítica & PDF</h5>
+                            <p class="card-text text-light opacity-75 small mt-3">
+                                Manipulación del DOM para renderizado de gráficas en tiempo real y exportación de estados de cuenta a documentos PDF estructurados y listos para impresión.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100 bg-dark border-info border shadow-sm">
+                        <div class="card-body">
+                            <span class="badge bg-warning text-dark mb-2" style="font-size: 0.7em;">EN DESARROLLO</span>
+                            <h5 class="card-title text-info">❖ Sincronización Mail</h5>
+                            <p class="card-text text-light opacity-75 small mt-2">
+                                Fase 2 del proyecto: Integración de API para escaneo inteligente de correos (facturas/recibos) y mapeo automático de suscripciones directamente a la base de datos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modulo-gestion" class="modulo">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card text-white bg-primary shadow-sm border-0 h-100">
+                    <div class="card-body d-flex flex-column justify-content-center">
+                        <h5 class="card-title">Gasto Total Mensual</h5>
+                        <h2 class="card-text" id="kpiTotal" style="font-family: monospace;">$0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card text-white bg-success shadow-sm border-0 h-100">
+                    <div class="card-body d-flex flex-column justify-content-center">
+                        <h5 class="card-title">Suscripciones Activas</h5>
+                        <h2 class="card-text" id="kpiActivas">0</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card shadow-sm border-secondary">
+                    <div class="card-body bg-secondary text-center">
+                        <h5 class="card-title text-light">Distribución de Gastos por Proveedor</h5>
+                        <div style="height: 250px; display: flex; justify-content: center;">
+                            <canvas id="graficoSuscripciones"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4 border-secondary">
+            <div class="card-body bg-secondary">
+                <h5 class="card-title text-light">Gestión de Suscripción</h5>
+                <form id="formSuscripcion" class="row g-3">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" id="proveedor" placeholder="Ej. Netflix, Spotify" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" class="form-control" id="monto" placeholder="Monto (Ej: 50000 sin puntos)" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" class="form-control" id="fechaCobro" required>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-success" id="btnGuardar">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <input type="text" id="filtroProveedor" class="form-control bg-dark text-light border-secondary" placeholder="Filtrar por proveedor..." onkeyup="filtrarTabla()">
+            </div>
+            <div class="col-md-6 text-end">
+                <button class="btn btn-outline-info" onclick="descargarPDF()">❖ Descargar Reporte PDF</button>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-secondary mb-5">
+            <div class="card-body bg-secondary">
+                <table class="table table-hover table-dark mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Proveedor</th>
+                            <th>Monto</th>
+                            <th>Fecha de Cobro</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaSuscripciones">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="modulo-admin" class="modulo">
+        <div class="alert alert-warning shadow-sm border-0 mb-4">
+            <strong>Panel de Control:</strong> Aquí puedes auditar y eliminar permanentemente cualquier suscripción del sistema.
+        </div>
+        <div class="card shadow-sm border-secondary mb-5">
+            <div class="card-body bg-secondary">
+                <h5 class="card-title text-light mb-3">Base de Datos Global</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover table-dark mb-0">
+                        <thead class="text-warning">
+                            <tr>
+                                <th>ID DB</th>
+                                <th>Usuario / Correo</th>
+                                <th>Proveedor</th>
+                                <th>Monto</th>
+                                <th>Cobro</th>
+                                <th>Auditoría</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaAdmin">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = '/api/suscripciones';
+    let editandoId = null;
+    let miGrafico = null; 
+    let rolGlobal = 'USER';
+
+    // Formateador de numeros a miles
+    const formater = new Intl.NumberFormat('es-CO', {
+        style: 'currency', currency: 'COP', minimumFractionDigits: 0
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        cargarUsuario();
+        cargarSuscripciones();
+    });
+
+    // Controlador de Pestañas
+    function verModulo(modulo) {
+        // Ocultar todos
+        document.querySelectorAll('.modulo').forEach(m => m.classList.remove('activo'));
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active', 'activo'));
+        // Mostrar el seleccionado
+        document.getElementById(`modulo-${modulo}`).classList.add('activo');
+        document.getElementById(`tab-${modulo}`).classList.add('active', 'activo');
+        
+        // Si entra a Admin, recargar datos globales
+        if(modulo === 'admin' && rolGlobal === 'ADMIN') {
+            cargarDatosAdmin();
+        }
+    }
+
+    // 1. Cargar Usuario
+    function cargarUsuario() {
+        fetch(`${API_URL}/me`)
+            .then(res => {
+                if (res.ok) return res.json();
+                throw new Error("No autenticado");
+            })
+            .then(user => {
+                if (user && user.nombre) {
+                    rolGlobal = user.rol;
+                    document.getElementById('nombreUsuario').innerText = `Hola, ${user.nombre}`;
+                    document.getElementById('rolUsuario').innerText = user.rol;
+                    
+                    if (user.rol === 'ADMIN') {
+                        document.getElementById('rolUsuario').classList.replace('bg-secondary', 'bg-danger');
+                        document.getElementById('nav-admin').classList.remove('d-none'); // Mostrar pestaña Admin
+                    }
+                    
+                    document.getElementById('infoUsuario').classList.remove('d-none');
+                    document.getElementById('btnAuth').innerText = "Cambiar Cuenta";
+                }
+            })
+            .catch(err => console.log("Usuario visitante"));
+    }
+
+    // 2. (Módulo Gestión)
+    function cargarSuscripciones() {
+        fetch(API_URL)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('tablaSuscripciones');
+                tbody.innerHTML = '';
+                
+                let sumaTotal = 0;
+                let conteoActivas = 0;
+                const gastosAgrupados = {};
+
+                data.forEach((sub, index) => {
+                    // Aquí quitamos el botón de borrar. El usuario SOLO edita.
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${index + 1}</td> <td><strong>${sub.proveedor}</strong></td>
+                            <td style="font-family: monospace; color: #3498db;">${formater.format(sub.monto)}</td>
+                            <td>${sub.fechaCobro}</td>
+                            <td><span class="badge ${sub.activa ? 'bg-success' : 'bg-danger'}">${sub.activa ? 'Activa' : 'Inactiva'}</span></td>
+                            <td>
+                                <button onclick="cargarParaEditar(${sub.id}, '${sub.proveedor}', ${sub.monto}, '${sub.fechaCobro}')" class="btn btn-sm btn-warning">Editar</button>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    sumaTotal += sub.monto;
+                    if (sub.activa) conteoActivas++;
+
+                    if (gastosAgrupados[sub.proveedor]) {
+                        gastosAgrupados[sub.proveedor] += sub.monto;
+                    } else {
+                        gastosAgrupados[sub.proveedor] = sub.monto;
+                    }
+                });
+
+                document.getElementById('kpiTotal').innerText = formater.format(sumaTotal);
+                document.getElementById('kpiActivas').innerText = conteoActivas;
+
+                const nombresProveedores = Object.keys(gastosAgrupados);
+                const montosProveedores = Object.values(gastosAgrupados);
+
+                if (miGrafico) miGrafico.destroy();
+                const ctx = document.getElementById('graficoSuscripciones').getContext('2d');
+                miGrafico = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: nombresProveedores,
+                        datasets: [{
+                            data: montosProveedores,
+                            backgroundColor: ['#3498db', '#e74c3c', '#f1c40f', '#2ecc71', '#9b59b6', '#e67e22', '#1abc9c', '#34495e'],
+                            borderColor: '#2b2b2b',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { position: 'right', labels: { color: '#ffffff' } } }
+                    }
+                });
+            })
+            .catch(err => console.error(err));
+    }
+
+    // 3. (Módulo Admin)
+    function cargarDatosAdmin() {
+        fetch(`${API_URL}/admin/all`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('tablaAdmin');
+                tbody.innerHTML = '';
+                
+                data.forEach(sub => {
+                    const correo = sub.usuario && sub.usuario.email ? sub.usuario.email : 'Local';
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="text-muted">${sub.id}</td> <td class="text-info">${correo}</td>
+                            <td><strong>${sub.proveedor}</strong></td>
+                            <td style="font-family: monospace;">${formater.format(sub.monto)}</td>
+                            <td>${sub.fechaCobro}</td>
+                            <td>
+                                <button onclick="eliminarDesdeAdmin(${sub.id})" class="btn btn-sm btn-danger">Borrar</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(err => console.error(err));
+    }
+
+    // Editar y Guardar
+    function cargarParaEditar(id, proveedor, monto, fecha) {
+        document.getElementById('proveedor').value = proveedor;
+        document.getElementById('monto').value = monto;
+        document.getElementById('fechaCobro').value = fecha;
+        editandoId = id;
+        
+        const btnGuardar = document.getElementById('btnGuardar');
+        btnGuardar.textContent = "Actualizar";
+        btnGuardar.classList.replace('btn-success', 'btn-warning');
+        window.scrollTo(0, 0); // Sube la pantalla al formulario
+    }
+
+    document.getElementById('formSuscripcion').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const subData = {
+            proveedor: document.getElementById('proveedor').value,
+            monto: parseFloat(document.getElementById('monto').value),
+            fechaCobro: document.getElementById('fechaCobro').value,
+            activa: true
+        };
+
+        let metodoHttp = editandoId ? 'PUT' : 'POST';
+        let rutaHttp = editandoId ? `${API_URL}/${editandoId}` : API_URL;
+
+        fetch(rutaHttp, {
+            method: metodoHttp,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(subData)
+        }).then(() => {
+            document.getElementById('formSuscripcion').reset();
+            editandoId = null;
+            const btnGuardar = document.getElementById('btnGuardar');
+            btnGuardar.textContent = "Guardar";
+            btnGuardar.classList.replace('btn-warning', 'btn-success');
+            
+            cargarSuscripciones();
+            if(rolGlobal === 'ADMIN') cargarDatosAdmin(); // Refrescar vista admin si está abierta
+        });
+    });
+
+    // Eliminar exclusivo de ADMIN
+    function eliminarDesdeAdmin(id) {
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: "Borrarás permanentemente esta suscripción de la base de datos.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar',
+            background: '#2b2b2b',
+            color: '#ffffff'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch(`${API_URL}/${id}`, { method: 'DELETE' })
+                    .then(response => {
+                        if (response.status === 403) {
+                            Swal.fire({ icon: 'error', title: 'Acceso Denegado', background: '#2b2b2b', color: '#ffffff' });
+                        } else if (response.ok) {
+                            Swal.fire({ icon: 'success', title: '¡Eliminada!', background: '#2b2b2b', color: '#ffffff', timer: 1500, showConfirmButton: false });
+                            cargarDatosAdmin(); // Refresca tabla admin
+                            cargarSuscripciones(); // Refresca tu propia tabla por si borraste algo tuyo
+                        }
+                    })
+                    .catch(err => console.error(err));
+            }
+        });
+    }
+
+    // Filtrar tabla
+    function filtrarTabla() {
+        const textoFiltro = document.getElementById('filtroProveedor').value.toLowerCase();
+        const filas = document.getElementById('tablaSuscripciones').getElementsByTagName('tr');
+
+        for (let i = 0; i < filas.length; i++) {
+            const columnaProveedor = filas[i].getElementsByTagName('td')[1];
+            if (columnaProveedor) {
+                const textoProveedor = columnaProveedor.textContent || columnaProveedor.innerText;
+                if (textoProveedor.toLowerCase().indexOf(textoFiltro) > -1) {
+                    filas[i].style.display = "";
+                } else {
+                    filas[i].style.display = "none";
+                }
+            }
+        }
+    }
+
+    // Descargar PDF
+    function descargarPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        doc.setFontSize(18);
+        doc.setTextColor(52, 152, 219); 
+        doc.text("FLUXAJ - Reporte de Suscripciones", 14, 22);
+
+        doc.setFontSize(11);
+        doc.setTextColor(100);
+        doc.text("Generado el: " + new Date().toLocaleDateString(), 14, 30);
+
+        const filas = [];
+        const trs = document.getElementById('tablaSuscripciones').getElementsByTagName('tr');
+        
+        for (let i = 0; i < trs.length; i++) {
+            if (trs[i].style.display !== "none") {
+                const tds = trs[i].getElementsByTagName('td');
+                if (tds.length > 0) {
+                    filas.push([
+                        tds[0].innerText, // # Secuencial
+                        tds[1].innerText, // Proveedor
+                        tds[2].innerText, // Monto Formateado
+                        tds[3].innerText, // Fecha
+                        tds[4].innerText  // Estado
+                    ]);
+                }
+            }
+        }
+
+        doc.autoTable({
+            startY: 35,
+            head: [['#', 'Proveedor', 'Monto', 'Fecha Cobro', 'Estado']],
+            body: filas,
+            theme: 'grid',
+            headStyles: { fillColor: [43, 43, 43], textColor: [255, 255, 255] },
+            alternateRowStyles: { fillColor: [245, 245, 245] },
+            styles: { font: 'helvetica', fontSize: 10 }
+        });
+
+        doc.save("Reporte_Fluxaj.pdf");
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
