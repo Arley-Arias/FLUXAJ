@@ -1,4 +1,4 @@
-package com.fluxaj.repository; // Asegúrate de que coincida con tu carpeta
+package com.fluxaj.repository; 
 
 import com.fluxaj.model.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -8,6 +8,6 @@ import java.util.Optional;
 
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
-    // Este método mágico buscará al usuario por su correo de Google
+    // Busca el correo de Google Iniciar Sesion
     Optional<Usuario> findByEmail(String email);
 }

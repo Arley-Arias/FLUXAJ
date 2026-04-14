@@ -16,17 +16,30 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.disable()) 
+            .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                // Permite ver la lista, el dashboard web y la documentación de Swagger
-                .requestMatchers("/api/suscripciones/**", "/index.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll() 
-                .anyRequest().authenticated()
+                // dashboard.html NO está aquí — requiere sesión activa
+                .requestMatchers(
+                    "/",
+                    "/index.html",
+                    "/api/suscripciones/**",
+                    "/swagger-ui/**",
+                    "/v3/api-docs/**"
+                ).permitAll()
+                .anyRequest().authenticated()  // dashboard.html queda protegido
             )
             .oauth2Login(oauth2 -> oauth2
                 .userInfoEndpoint(userInfo -> userInfo
                     .oidcUserService(customOidcUserService)
                 )
-                .defaultSuccessUrl("/index.html", true)
+                .defaultSuccessUrl("/dashboard.html", true)
+            )
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/index.html")
+                .invalidateHttpSession(true)
+                .clearAuthentication(true)
+                .deleteCookies("JSESSIONID")
             );
 
         return http.build();

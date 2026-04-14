@@ -5,6 +5,8 @@ import com.fluxaj.model.Usuario;
 import com.fluxaj.repository.SubscriptionRepository;
 import com.fluxaj.repository.UsuarioRepository;
 import com.fluxaj.service.EmailService;
+import com.fluxaj.service.GmailScannerService;
+
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/suscripciones")
-@CrossOrigin(origins = "*") 
+@CrossOrigin(origins = "*")
 public class SubscriptionController {
 
     @Autowired
@@ -44,7 +46,7 @@ public class SubscriptionController {
                 return repository.findByUsuarioId(usuario.getId());
             }
         }
-        return repository.findByUsuarioId(1L); 
+        return repository.findByUsuarioId(1L);
     }
 
     // Módulo de Auditoría: Trae todas las suscripciones a la base de datos
@@ -53,7 +55,7 @@ public class SubscriptionController {
         if (oidcUser != null) {
             Usuario admin = usuarioRepository.findByEmail(oidcUser.getEmail()).orElse(null);
             if (admin != null && "ADMIN".equals(admin.getRol())) {
-                return ResponseEntity.ok(repository.findAll()); 
+                return ResponseEntity.ok(repository.findAll());
             }
         }
         return ResponseEntity.status(403).build();
@@ -61,7 +63,8 @@ public class SubscriptionController {
 
     // CREAR: Envío de correo notificador
     @PostMapping
-    public Subscription guardar(@Valid @RequestBody Subscription suscripcion, @AuthenticationPrincipal OidcUser oidcUser) {
+    public Subscription guardar(@Valid @RequestBody Subscription suscripcion,
+            @AuthenticationPrincipal OidcUser oidcUser) {
         Usuario usuarioAsignado = null;
 
         if (oidcUser != null) {
@@ -78,8 +81,7 @@ public class SubscriptionController {
                     usuarioAsignado.getEmail(),
                     guardada.getProveedor(),
                     guardada.getMonto(),
-                    guardada.getFechaCobro().toString()
-            );
+                    guardada.getFechaCobro().toString());
         }
 
         return guardada;
@@ -100,7 +102,7 @@ public class SubscriptionController {
     public ResponseEntity<String> eliminar(@PathVariable Long id, @AuthenticationPrincipal OidcUser oidcUser) {
         if (oidcUser != null) {
             Usuario usuario = usuarioRepository.findByEmail(oidcUser.getEmail()).orElse(null);
-            
+
             if (usuario != null && "ADMIN".equals(usuario.getRol())) {
                 repository.deleteById(id);
                 return ResponseEntity.ok("Suscripción eliminada");
@@ -109,5 +111,24 @@ public class SubscriptionController {
             }
         }
         return ResponseEntity.status(401).body("Debes iniciar sesión.");
+    }
+
+    @Autowired
+    private GmailScannerService gmailScannerService;
+
+    // El usuario hace clic en "Escanear mi Gmail"
+    @PostMapping("/escanear")
+    public ResponseEntity<String> escanearGmail(@AuthenticationPrincipal OidcUser oidcUser) {
+        if (oidcUser == null)
+            return ResponseEntity.status(401).body("No autenticado");
+
+        Usuario usuario = usuarioRepository.findByEmail(oidcUser.getEmail()).orElse(null);
+        if (usuario == null)
+            return ResponseEntity.status(404).body("Usuario no encontrado");
+
+        // Lanza el escaneo en hilo separado y responde inmediatamente
+        gmailScannerService.escanearCorreos(usuario.getId());
+
+        return ResponseEntity.ok("Escaneo iniciado. Las suscripciones aparecerán en tu panel en unos segundos.");
     }
 }
